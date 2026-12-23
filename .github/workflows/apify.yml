@@ -35,6 +35,17 @@ jobs:
         run: for p in robos/*/package.json; do npm ci --prefix "$(dirname "$p")" --ignore-scripts --no-audit --no-fund; done
       - run: npm run validar
       - run: npm test
+      - name: TEMPORÁRIO medir a variação das notas
+        run: |
+          pasta=$(npm run -s montar -- robos/bulk-lighthouse-audit)
+          docker build -q -t v -f "$pasta/.actor/Dockerfile" "$pasta"
+          for i in 1 2 3; do
+            dados=$(mktemp -d); mkdir -p "$dados/key_value_stores/default"
+            echo '{"urls":["https://example.com","https://example.com/?b","https://www.gov.uk","https://www.gov.uk/?b","https://www.gov.uk/browse","https://balsamiq.com","https://balsamiq.com/?b"]}' > "$dados/key_value_stores/default/INPUT.json"
+            chmod -R 777 "$dados"
+            docker run --rm --memory 4096m --cpus 1 -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 v | grep performance
+            cat "$dados"/datasets/default/0*.json | grep -E '"(url|cls|tbtMs)"' | paste - - -
+          done
       - name: Rodar cada robô contra o site de verdade
         run: npm run provar
       - name: Compilar e rodar como na Apify, que dá um processador a cada 4 GB

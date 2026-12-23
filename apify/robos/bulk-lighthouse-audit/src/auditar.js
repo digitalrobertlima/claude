@@ -1,5 +1,6 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { setTimeout as esperar } from 'node:timers/promises';
 import { launch } from 'chrome-launcher';
 
 const TRABALHADOR = fileURLToPath(new URL('./lighthouse.js', import.meta.url));
@@ -28,10 +29,25 @@ function rodar(pedido, limiteMs) {
     });
 }
 
+const abrirChrome = (chromePath) => launch({ chromePath, chromeFlags: FLAGS, logLevel: 'silent' });
+
+// O Chrome ainda ocupa o processador logo depois de abrir, e isso derrubaria a nota da página.
+const DESCANSO_MS = 1_500;
+
+// A primeira abertura na máquina é a mais lenta de todas, então ela não conta para ninguém.
+let aquecimento;
+async function aquecer(chromePath) {
+    const chrome = await abrirChrome(chromePath);
+    await esperar(DESCANSO_MS * 2);
+    chrome.kill();
+}
+
 /** Cada auditoria abre um Chrome limpo, sem cache nem cookies da anterior. */
 export async function auditar(pedido, { limiteMs = LIMITE_MS, chromePath = process.env.APIFY_CHROME_EXECUTABLE_PATH || process.env.CHROME_PATH } = {}) {
-    const chrome = await launch({ chromePath, chromeFlags: FLAGS, logLevel: 'silent' });
+    await (aquecimento ??= aquecer(chromePath));
+    const chrome = await abrirChrome(chromePath);
     try {
+        await esperar(DESCANSO_MS);
         return await rodar({ ...pedido, porta: chrome.port }, limiteMs);
     } finally {
         chrome.kill();

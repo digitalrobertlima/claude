@@ -103,7 +103,7 @@ $25 per 1,000 audits. One audit is one page on one device. Set a maximum cost pe
 Usually 10 to 60 seconds per audit, depending on how heavy the page is. Give the run more memory to go faster: it audits one page at a time for each 4 GB, so 16 GB audits four at a time. The price per audit stays the same. A run stops after 24 hours by default, so split very large lists.
 
 **Why is the score different from PageSpeed Insights?**
-Lighthouse scores change from one run to the next, even on the same computer, and PageSpeed Insights tests from other machines and locations. A difference of a few points is normal. Compare pages within the same run, or repeat the audit and look at the trend.
+Lighthouse scores change from one run to the next, even on the same computer, and PageSpeed Insights tests from other machines and locations. A difference of 5 to 10 points is common, and a page that loads things in a different order each time can vary more. Before you act on one low score, audit that page again.
 
 **Are these the Core Web Vitals Google uses for ranking?**
 No. Google uses data from real visitors. This is a lab test, which works on any page, even one with no traffic, and shows what to fix. A lab test cannot measure INP, so use `tbtMs` as a hint for it.
