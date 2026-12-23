@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio digital grátis com pedido no WhatsApp, sem cadastro</title>
+<meta name="description" content="Monte o cardápio, gere um link e receba o pedido pronto no WhatsApp com itens, total, endereço e forma de pagamento. Grátis, sem mensalidade e sem comissão.">
+<link rel="canonical" href="https://digitalrobertlima.github.io/claude/cardapio/">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Cardápio digital grátis com pedido no WhatsApp, sem cadastro">
+<meta property="og:description" content="Monte o cardápio, gere um link e receba o pedido pronto no WhatsApp com itens, total, endereço e forma de pagamento. Grátis, sem mensalidade e sem comissão.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/cupom.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<a class="marca" href="../">Balcão Pronto</a>
+<nav aria-label="Ferramentas"><a href="../cupom/">Cupom</a><a href="../pix/">Pix</a><a href="../cardapio/" aria-current="page">Cardápio</a><a href="../kit/">Kit completo</a></nav>
+</div></header>
+<main>
+<div class="cartaz baixo"><div class="miolo"><h1>Cardápio que vira pedido no WhatsApp</h1><p>Você manda um link. O cliente escolhe, e o pedido chega somado na sua conversa. Sem comissão.</p></div></div>
+<section><div class="miolo oficina">
+<form id="f" autocomplete="off">
+<fieldset><legend>Sua loja</legend>
+<div class="dupla">
+<label>Nome <input name="nome" maxlength="60" placeholder="Marmitas da Lu"></label>
+<label>WhatsApp com DDD <input name="whats" inputmode="tel" maxlength="20" placeholder="31 91234-5678"></label>
+</div></fieldset>
+<fieldset><legend>Produtos</legend>
+<label>Um por linha, com o preço depois da barra <small>Use # para abrir uma seção. Depois do preço cabe uma descrição.</small>
+<textarea name="itens" rows="11" spellcheck="false"></textarea></label>
+</fieldset>
+<fieldset><legend>Como você atende</legend>
+<label class="marcar"><input type="checkbox" name="entrega" checked> Faço entrega</label>
+<label id="ltaxa">Taxa de entrega <small>(vazio se for grátis)</small> <input name="taxa" inputmode="decimal" placeholder="0,00"></label>
+<label>Aviso no topo <small>(opcional)</small> <input name="aviso" maxlength="200" placeholder="Pedidos até 13h"></label>
+<label class="marcar"><input type="checkbox" name="hoje"> Cardápio só de hoje: o link para de aceitar pedidos à meia-noite</label>
+</fieldset>
+</form>
+<aside>
+<h2>Seu link</h2>
+<p class="erro" id="erro" role="alert"></p>
+<div id="pronto" hidden>
+<p id="resumo"></p>
+<div class="copia" id="link" tabindex="0"></div>
+<div class="botoes"><button class="botao" id="copiar">Copiar link</button><a class="botao claro" id="ver" target="_blank" rel="noopener">Ver como cliente</a><a class="botao claro" id="mandar" target="_blank" rel="noopener">Mandar no WhatsApp</a><button class="botao claro" id="placa">Imprimir QR do cardápio</button></div>
+</div>
+<p class="mudo">O cardápio inteiro vai dentro do link. Mudou um preço? O link muda junto, então mande o novo.</p>
+</aside>
+</div></section>
+<section class="balcao"><div class="miolo">
+<h2>Onde colocar o link</h2>
+<ul class="lista">
+<li>Na mensagem de saudação do WhatsApp Business, para quem chama já receber o cardápio.</li>
+<li>No status do dia, principalmente se o cardápio muda, como em marmitaria.</li>
+<li>Na bio do Instagram. Se o link ficar comprido demais, use um cardápio mais curto ou um encurtador.</li>
+</ul>
+</div></section>
+</main>
+<footer><div class="miolo">
+<p>O que você digita fica guardado só no seu navegador. O site não tem cadastro e não recebe os seus dados.</p>
+<p>O cupom daqui é um comprovante simples e não substitui a nota fiscal (NFC-e). Código aberto no <a href="https://github.com/digitalrobertlima/claude">GitHub</a>.</p>
+</div></footer>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/nucleo.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f'), $ = (n) => f.elements[n], id = (n) => document.getElementById(n);
+  const CAMPOS = ['nome', 'whats', 'itens', 'entrega', 'taxa', 'aviso', 'hoje'];
+  const EXEMPLO = '# Pastéis\nPastel de carne | 9,00\nPastel de queijo | 9,00 | com orégano\n\n# Bebidas\nCaldo de cana 300 ml | 7,00';
+  const salvo = BP.pegar('bp.cardapio', {});
+  $('itens').value = EXEMPLO;
+  CAMPOS.forEach((n) => { if (salvo[n] != null) { if ($(n).type === 'checkbox') $(n).checked = salvo[n]; else $(n).value = salvo[n]; } });
+  let vez = 0, link = '';
+  async function mostrar() {
+    const minha = ++vez, d = {};
+    CAMPOS.forEach((n) => { d[n] = $(n).type === 'checkbox' ? $(n).checked : $(n).value; });
+    BP.guardar('bp.cardapio', d);
+    id('ltaxa').hidden = !d.entrega;
+    const lista = BP.lerListaDeItens(d.itens), whats = BP.whats(d.whats);
+    let erro = '';
+    if (!d.nome.trim()) erro = 'Digite o nome da loja.';
+    else if (!whats) erro = 'Digite o WhatsApp com DDD.';
+    else if (lista.erros.length) erro = 'Falta o preço na linha ' + lista.erros.join(', ') + '. Exemplo: Pastel de carne | 9,00';
+    else if (!lista.secoes.length) erro = 'Coloque pelo menos um produto.';
+    id('erro').textContent = erro;
+    id('pronto').hidden = !!erro;
+    if (erro) return;
+    const codigo = await BP.codificarCardapio({ nome: d.nome.trim(), whats, validade: d.hoje ? BP.hojeISO() : '',
+      entrega: d.entrega ? BP.centavos(d.taxa) : null, aviso: d.aviso.trim(), secoes: lista.secoes });
+    if (minha !== vez) return;
+    link = new URL('../pedido/', location.href).href.split('#')[0] + '#' + codigo;
+    const n = lista.secoes.reduce((s, x) => s + x.itens.length, 0);
+    id('resumo').textContent = n + (n === 1 ? ' produto' : ' produtos') + '. Pedidos vão para o número ' + whats.slice(2) + '.';
+    id('link').textContent = link;
+    id('ver').href = link;
+    id('mandar').href = BP.linkWhats('', 'Cardápio ' + d.nome.trim() + '. Escolha e peça por aqui: ' + link);
+    id('placa').hidden = link.length > 1200;
+  }
+  f.addEventListener('input', mostrar);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  id('copiar').onclick = async () => BP.avisar(await BP.copiar(link) ? 'Link copiado.' : 'Não deu para copiar. Selecione o texto e copie.');
+  id('placa').onclick = () => {
+    const qr = BP.qrSvg(link);
+    qr.setAttribute('aria-label', 'QR Code do cardápio');
+    BP.imprimir(BP.el('div', { class: 'plaquinha' }, BP.el('h2', {}, 'Peça pelo celular'), qr, BP.el('p', {}, $('nome').value.trim())));
+  };
+  mostrar();
+})();
+</script>
+</body>
+</html>

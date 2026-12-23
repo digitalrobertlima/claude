@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de QR Code Pix com valor, grátis e sem cadastro</title>
+<meta name="description" content="Gere QR Code Pix e código Copia e Cola com ou sem valor, usando a sua chave. Baixe a imagem ou imprima a plaquinha do caixa. Nada é enviado para servidor.">
+<link rel="canonical" href="https://digitalrobertlima.github.io/claude/pix/">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Gerador de QR Code Pix com valor, grátis e sem cadastro">
+<meta property="og:description" content="Gere QR Code Pix e código Copia e Cola com ou sem valor, usando a sua chave. Baixe a imagem ou imprima a plaquinha do caixa. Nada é enviado para servidor.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/cupom.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<a class="marca" href="../">Balcão Pronto</a>
+<nav aria-label="Ferramentas"><a href="../cupom/">Cupom</a><a href="../pix/" aria-current="page">Pix</a><a href="../cardapio/">Cardápio</a><a href="../kit/">Kit completo</a></nav>
+</div></header>
+<main>
+<div class="cartaz baixo"><div class="miolo"><h1>QR Code Pix com valor</h1><p>O dinheiro cai direto na sua conta, porque o código usa a sua própria chave. Deixe o valor vazio para o cliente digitar.</p></div></div>
+<section><div class="miolo oficina">
+<form id="f" autocomplete="off">
+<fieldset><legend>Quem recebe</legend>
+<div class="dupla">
+<label>Tipo da chave <select name="tipo"><option value="aleatoria">Aleatória</option><option value="cnpj">CNPJ</option><option value="celular">Celular</option><option value="email">E-mail</option><option value="cpf">CPF</option></select></label>
+<label>Chave Pix <input name="chave" maxlength="80"></label>
+</div>
+<p class="erro" id="erro" role="alert"></p>
+<p class="mudo" id="dica" hidden>Quem ler o código vê essa chave. Para não expor o seu documento ou telefone, crie uma chave aleatória no app do banco.</p>
+<div class="dupla">
+<label>Nome de quem recebe <small>(até 25 letras)</small> <input name="nome" maxlength="25"></label>
+<label>Cidade <small>(até 15 letras)</small> <input name="cidade" maxlength="15"></label>
+</div></fieldset>
+<fieldset><legend>Cobrança</legend>
+<div class="dupla">
+<label>Valor <small>(opcional)</small> <input name="valor" inputmode="decimal" placeholder="0,00"></label>
+<label>Descrição <small>(opcional)</small> <input name="descricao" maxlength="40" placeholder="Pedido 12"></label>
+</div></fieldset>
+</form>
+<aside>
+<div class="mesa"><div class="qr-grande" id="qr"><p>Preencha a chave, o nome e a cidade para ver o código.</p></div></div>
+<div id="pronto" hidden>
+<div class="copia" id="codigo" tabindex="0" aria-label="Pix Copia e Cola"></div>
+<div class="botoes"><button class="botao" id="copiar">Copiar código</button><button class="botao claro" id="baixar">Baixar imagem</button><button class="botao claro" id="placa">Imprimir plaquinha</button></div>
+</div>
+</aside>
+</div></section>
+<section class="balcao"><div class="miolo">
+<h2>Antes de entregar o produto</h2>
+<p>Confira o recebimento no app do seu banco. Este QR Code só preenche o pagamento para o cliente; ele não avisa quando o dinheiro caiu, e comprovante na tela do celular pode ser falso.</p>
+<details><summary>Tem taxa?</summary><p>Este site não cobra nada e não passa pelo dinheiro. Alguns bancos cobram para receber Pix em conta de empresa, então vale olhar a tabela do seu.</p></details>
+<details><summary>O código vence?</summary><p>Não. É um Pix estático: a mesma plaquinha funciona enquanto a chave estiver ativa na sua conta.</p></details>
+<details><summary>Quero o Pix impresso no cupom da venda</summary><p>Depois de preencher esta página, abra a <a href="../cupom/">ferramenta de cupom</a> e marque a opção de imprimir o QR Code com o total.</p></details>
+</div></section>
+</main>
+<footer><div class="miolo">
+<p>O que você digita fica guardado só no seu navegador. O site não tem cadastro e não recebe os seus dados.</p>
+<p>O cupom daqui é um comprovante simples e não substitui a nota fiscal (NFC-e). Código aberto no <a href="https://github.com/digitalrobertlima/claude">GitHub</a>.</p>
+</div></footer>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/nucleo.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f'), $ = (n) => f.elements[n], id = (n) => document.getElementById(n);
+  let codigo = '', atual = null;
+  const salvo = BP.pegar('bp.pix', {});
+  ['tipo', 'chave', 'nome', 'cidade'].forEach((n) => { if (salvo[n]) $(n).value = salvo[n]; });
+  function mostrar() {
+    const d = { tipo: $('tipo').value, chave: $('chave').value.trim(), nome: $('nome').value.trim(), cidade: $('cidade').value.trim() };
+    BP.guardar('bp.pix', d);
+    const k = BP.chavePix(d.tipo, d.chave);
+    id('dica').hidden = !['cpf', 'celular'].includes(d.tipo);
+    id('erro').textContent = d.chave && k.erro ? k.erro : '';
+    const ok = !k.erro && BP.semAcento(d.nome) && BP.semAcento(d.cidade);
+    id('pronto').hidden = !ok;
+    if (!ok) { codigo = ''; id('qr').replaceChildren(BP.el('p', {}, 'Preencha a chave, o nome e a cidade para ver o código.')); return; }
+    atual = { ...d, centavos: BP.centavos($('valor').value) };
+    codigo = BP.pix({ chave: k.chave, nome: d.nome, cidade: d.cidade, centavos: atual.centavos, descricao: $('descricao').value });
+    id('qr').replaceChildren(BP.qrSvg(codigo));
+    id('codigo').textContent = codigo;
+  }
+  f.addEventListener('input', mostrar);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  id('copiar').onclick = async () => BP.avisar(await BP.copiar(codigo) ? 'Código copiado.' : 'Não deu para copiar. Selecione o texto e copie.');
+  id('baixar').onclick = () => {
+    const svg = BP.qrSvg(codigo);
+    svg.setAttribute('width', 1000); svg.setAttribute('height', 1000);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1000;
+      c.getContext('2d').drawImage(img, 0, 0, 1000, 1000);
+      BP.el('a', { href: c.toDataURL('image/png'), download: 'pix.png' }).click();
+    };
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  };
+  id('placa').onclick = () => BP.imprimir(BP.el('div', { class: 'plaquinha' },
+    BP.el('h2', {}, 'Pague com Pix'), atual.centavos ? BP.el('p', {}, BP.reais(atual.centavos)) : null, BP.qrSvg(codigo), BP.el('p', {}, atual.nome)));
+  mostrar();
+})();
+</script>
+</body>
+</html>

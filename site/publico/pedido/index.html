@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio e pedido pelo WhatsApp</title>
+<meta name="description" content="Escolha os itens e envie o pedido pelo WhatsApp da loja.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Cardápio e pedido pelo WhatsApp">
+<meta property="og:description" content="Escolha os itens e envie o pedido pelo WhatsApp da loja.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/cupom.css">
+</head>
+<body>
+<div class="cartaz baixo"><div class="cardapio" style="padding-bottom:0"><h1 id="loja">Cardápio</h1><p id="aviso-loja"></p></div></div>
+<main class="cardapio">
+<p id="estado">Abrindo o cardápio…</p>
+<form id="f" hidden>
+<div id="secoes"></div>
+<section><h2>Seus dados</h2><br>
+<label>Nome <input name="nome" maxlength="60" autocomplete="name" required></label>
+<div id="modos"><label class="marcar"><input type="radio" name="modo" value="entrega"> <span id="tentrega"></span></label>
+<label class="marcar"><input type="radio" name="modo" value="retirada" checked> Vou buscar no balcão</label></div>
+<label id="lend" hidden>Endereço com bairro e referência <input name="endereco" maxlength="160" autocomplete="street-address"></label>
+<label>Pagamento <select name="pagamento"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
+<label id="ltroco" hidden>Troco para quanto? <small>(R$)</small> <input name="troco" inputmode="decimal"></label>
+<label>Observação <input name="obs" maxlength="200" placeholder="Sem cebola"></label>
+<p class="mudo">O pedido só vale depois que você enviar a mensagem e a loja responder. Este site não recebe pagamento.</p>
+</section>
+</form>
+<p class="mudo"><a href="../cardapio/">Cardápio grátis feito com Balcão Pronto</a></p>
+</main>
+<div class="barra" id="barra" hidden><div><strong id="total"></strong><button class="botao" id="enviar">Pedir no WhatsApp</button></div></div>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/nucleo.js"></script>
+<script>
+(async function () {
+  const id = (n) => document.getElementById(n), f = id('f'), $ = (n) => f.elements[n];
+  addEventListener('hashchange', () => location.reload());
+  let c;
+  try { c = await BP.decodificarCardapio(location.hash); } catch (e) {
+    id('estado').textContent = 'Este link de cardápio está incompleto. Peça o link de novo para a loja.';
+    return;
+  }
+  document.title = 'Cardápio ' + c.nome;
+  id('loja').textContent = c.nome;
+  id('aviso-loja').textContent = c.aviso;
+  if (c.validade && c.validade < BP.hojeISO()) {
+    id('estado').replaceChildren('Este cardápio era de ' + c.validade.split('-').reverse().join('/') + '. ',
+      BP.el('a', { href: BP.linkWhats(c.whats, 'Oi! Pode me mandar o cardápio de hoje?') }, 'Peça o de hoje no WhatsApp da loja.'));
+    return;
+  }
+  id('estado').hidden = true;
+  f.hidden = false;
+  const itens = [];
+  c.secoes.forEach((s) => {
+    id('secoes').append(BP.el('h2', { style: 'margin-top:28px' }, s.nome));
+    s.itens.forEach((p) => {
+      const item = { ...p, qtd: 0 }, visor = BP.el('output', {}, '0');
+      itens.push(item);
+      const muda = (n) => { item.qtd = Math.min(99, Math.max(0, item.qtd + n)); visor.textContent = item.qtd; mostrar(); };
+      id('secoes').append(BP.el('div', { class: 'produto' },
+        BP.el('div', {}, BP.el('strong', {}, p.nome), p.desc ? BP.el('p', { class: 'mudo' }, p.desc) : null, BP.el('p', {}, BP.reais(p.preco))),
+        BP.el('div', { class: 'qtd' },
+          BP.el('button', { type: 'button', 'aria-label': 'Menos ' + p.nome, onclick: () => muda(-1) }, '−'), visor,
+          BP.el('button', { type: 'button', 'aria-label': 'Mais ' + p.nome, onclick: () => muda(1) }, '+'))));
+    });
+  });
+  if (c.entrega == null) id('modos').hidden = true;
+  else id('tentrega').textContent = 'Entregar no meu endereço (' + (c.entrega ? BP.reais(c.entrega) : 'grátis') + ')';
+  const ehEntrega = () => c.entrega != null && $('modo').value === 'entrega';
+  function mostrar() {
+    const soma = itens.reduce((s, i) => s + i.qtd * i.preco, 0);
+    id('lend').hidden = !ehEntrega();
+    id('ltroco').hidden = $('pagamento').value !== 'Dinheiro';
+    id('barra').hidden = !soma;
+    id('total').textContent = BP.reais(soma + (ehEntrega() ? c.entrega : 0));
+  }
+  f.addEventListener('input', mostrar);
+  f.addEventListener('submit', (e) => { e.preventDefault(); id('enviar').click(); });
+  id('enviar').onclick = () => {
+    const falta = !$('nome').value.trim() ? 'nome' : ehEntrega() && !$('endereco').value.trim() ? 'endereco' : '';
+    if (falta) { $(falta).focus(); return BP.avisar(falta === 'nome' ? 'Escreva o seu nome.' : 'Escreva o endereço da entrega.'); }
+    location.href = BP.linkWhats(c.whats, BP.textoPedido({
+      loja: c.nome, itens: itens.filter((i) => i.qtd), entrega: ehEntrega(), taxa: c.entrega || 0, nome: $('nome').value,
+      endereco: $('endereco').value, pagamento: $('pagamento').value, troco: BP.centavos($('troco').value), obs: $('obs').value,
+    }));
+  };
+  mostrar();
+})();
+</script>
+</body>
+</html>

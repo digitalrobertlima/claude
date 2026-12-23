@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Balcão Pronto: caixa simples com cupom, Pix e pedidos por R$ 39</title>
+<meta name="description" content="Programa de balcão para lanchonete, marmitaria e loja pequena. Cupom de 80 mm com Pix, via da cozinha e fechamento do dia. R$ 39 uma vez, sem mensalidade.">
+<link rel="canonical" href="https://digitalrobertlima.github.io/claude/kit/">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Kit Balcão Pronto: caixa simples com cupom, Pix e pedidos por R$ 39">
+<meta property="og:description" content="Programa de balcão para lanchonete, marmitaria e loja pequena. Cupom de 80 mm com Pix, via da cozinha e fechamento do dia. R$ 39 uma vez, sem mensalidade.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/cupom.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<a class="marca" href="../">Balcão Pronto</a>
+<nav aria-label="Ferramentas"><a href="../cupom/">Cupom</a><a href="../pix/">Pix</a><a href="../cardapio/">Cardápio</a><a href="../kit/" aria-current="page">Kit completo</a></nav>
+</div></header>
+<main>
+<div class="cartaz"><div class="miolo abertura">
+<div>
+<h1>Seu balcão numa tela só</h1>
+<p>Toque nos produtos, imprima o cupom com o Pix do valor certo e feche o dia sabendo quanto entrou. Funciona sem internet, no computador que você já tem.</p>
+</div>
+<div><div class="preco">R$ 39</div><p>Uma vez só. Sem mensalidade.</p><div class="botoes" id="compra"></div></div>
+</div></div>
+<section><div class="miolo">
+<img class="tela" src="../assets/kit-venda.png" width="1360" height="850" alt="Tela de venda do kit: produtos à esquerda, pedido e total à direita">
+</div></section>
+<section class="balcao"><div class="miolo">
+<h2>O que muda em relação às ferramentas grátis</h2><br>
+<table class="compara"><thead><tr><th>Recurso</th><th>Grátis</th><th>Kit</th></tr></thead><tbody>
+<tr><td>Cupom de 80 e 58 mm</td><td><span class=sim>Sim</span></td><td class="sim">Sim</td></tr>
+<tr><td>QR Code Pix com o valor da venda</td><td><span class=sim>Sim</span></td><td class="sim">Sim</td></tr>
+<tr><td>Cardápio em link com pedido no WhatsApp</td><td><span class=sim>Sim</span></td><td class="sim">Sim</td></tr>
+<tr><td>Produtos salvos: toque e o item entra na venda</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Colar o pedido do WhatsApp e virar venda</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Via da cozinha, sem preços</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Sua logo no cupom, sem o nome do nosso site</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Fechamento do dia por forma de pagamento</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Fiado anotado por cliente</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Histórico, segunda via e planilha das vendas</td><td>Não</td><td class="sim">Sim</td></tr>
+<tr><td>Funciona sem internet</td><td>Não</td><td class="sim">Sim</td></tr>
+</tbody></table>
+</div></section>
+<section><div class="miolo">
+<h2>Antes de comprar</h2>
+<details open><summary>O que eu preciso ter?</summary><p>Um computador com Windows, Mac ou Linux e o Chrome ou o Edge. Para imprimir, uma impressora térmica de 80 ou 58 mm já instalada nele. O kit não foi feito para rodar no celular.</p></details>
+<details><summary>Minha impressora funciona?</summary><p>Teste agora, sem pagar: abra a <a href="../cupom/">ferramenta grátis de cupom</a> e imprima um. O kit usa o mesmo tipo de impressão.</p></details>
+<details><summary>Emite nota fiscal?</summary><p>Não. O kit controla o balcão e imprime comprovante. Se a sua loja é obrigada a emitir NFC-e, você continua precisando de um emissor.</p></details>
+<details><summary>Ele avisa quando o Pix cai?</summary><p>Não. O QR Code já sai com o valor certo, mas quem confirma o recebimento é você, no app do banco.</p></details>
+<details><summary>Onde ficam as minhas vendas?</summary><p>Só no seu computador, dentro do navegador. Limpar os dados do navegador apaga tudo, por isso o kit tem um botão que salva uma cópia num arquivo. Faça isso toda semana.</p></details>
+<details><summary>E se eu não gostar?</summary><p>Você tem 7 dias para pedir o dinheiro de volta, como garante o Código de Defesa do Consumidor em compra pela internet.</p></details>
+</div></section>
+</main>
+<footer><div class="miolo">
+<p>O que você digita fica guardado só no seu navegador. O site não tem cadastro e não recebe os seus dados.</p>
+<p>O cupom daqui é um comprovante simples e não substitui a nota fiscal (NFC-e). Código aberto no <a href="https://github.com/digitalrobertlima/claude">GitHub</a>.</p>
+</div></footer>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/nucleo.js"></script>
+<script src="../assets/venda.js"></script>
+<script>
+(function () {
+  const c = document.getElementById('compra'), link = window.VENDA && VENDA.link;
+  if (link) c.append(BP.el('a', { class: 'botao forte', href: link }, 'Comprar o kit'));
+  else c.append(BP.el('p', {}, BP.el('strong', {}, 'As vendas abrem em breve.'), ' Enquanto isso, use as ferramentas grátis.'),
+    BP.el('a', { class: 'botao', href: '../cupom/' }, 'Testar o cupom grátis'));
+})();
+</script>
+</body>
+</html>
