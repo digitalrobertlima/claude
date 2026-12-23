@@ -61,7 +61,7 @@ async function enviarCodigo(cliente, actor, robo, arquivos) {
     const execucao = await cliente.actor(actor.id).call(entradaDeExemplo(robo.entrada), {
         build: 'beta',
         memory: robo.actor.minMemoryMbytes ?? 256,
-        timeout: 300,
+        runTimeoutSecs: 300,
         log: null,
     });
     const { items } = await cliente.dataset(execucao.defaultDatasetId).listItems({ limit: 100 });
