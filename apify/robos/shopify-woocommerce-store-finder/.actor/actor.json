@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "shopify-woocommerce-store-finder",
-  "title": "Shopify & WooCommerce Store Finder, Checked Live",
-  "description": "Find popular Shopify and WooCommerce stores by country, niche, app and catalog size. Every store is opened during your run, so you never pay for dead ones. Get platform, theme, apps, product count, median price and date of the newest product.",
+  "title": "Shopify & WooCommerce Store Finder",
+  "description": "Find Shopify and WooCommerce stores by country, niche, app and catalog size. Every store is opened live during your run: get its theme, apps, product count, median price and newest product date. Pay only for stores that match.",
   "version": "0.1",
   "input": "./input_schema.json",
   "minMemoryMbytes": 1024,

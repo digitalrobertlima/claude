@@ -1,33 +1,48 @@
-# Shopify & WooCommerce Store Finder
+![Store Finder results: domain, platform, country, products, median price, newest product and apps](https://raw.githubusercontent.com/digitalrobertlima/claude/main/apify/robos/shopify-woocommerce-store-finder/imagens/capa.png)
 
-Find **popular Shopify and WooCommerce stores** and see what they sell, what they run on and whether they are still active. Every store is opened **while your run is going**, so you get today's data and never pay for a dead site.
+**Build a list of Shopify and WooCommerce stores that are open for business today.** Filter by country, niche, app and catalog size. Every store is opened while your run is going, so you never pay for a dead site.
 
-Use it to:
+- **Live data.** Product count, prices, theme and apps are read during your run, and each row says when.
+- **Active stores only, if you want.** Filter by the date a store last added a product.
+- **Popular stores.** They come from the million most visited sites in Chrome, with a popularity rank.
+- **Pay only for matches.** $4 per 1,000 stores. Sites that are not stores, do not answer or do not match are free.
 
-- build a list of stores for your app, theme, agency or logistics service
-- find stores that use a competitor's app, such as Klaviyo, Yotpo or Gorgias
-- keep only active stores, by the date they last added a product
-- check which of your own domains are Shopify or WooCommerce stores
+## Who uses it
 
-## What you get for each store
-
-| Field | Meaning |
+| You are | Try this |
 | --- | --- |
-| `domain`, `url` | Address of the store |
-| `platform` | `shopify` or `woocommerce` |
-| `storeName`, `description` | How the store presents itself |
-| `country`, `city` | Published by Shopify stores. For WooCommerce, the country comes from the domain ending, and there is no city. |
-| `language`, `currency` | Language of the home page and currency of the prices |
-| `productCount` | Number of published products |
-| `medianPrice` | Median price of up to 50 products, in the store's currency |
-| `lastProductAddedAt` | When the newest product found was published. For Shopify, it looks at up to 50 products. |
-| `theme` | Theme in use |
-| `apps` | Marketing, review, support and payment apps loaded by the home page |
-| `shopifyDomain` | The permanent `.myshopify.com` address |
-| `popularityRank` | 10000 means the site is among the 10,000 most visited in Chrome |
-| `checkedAt` | When the store was opened |
+| **An app or theme maker** | Find stores that run a competitor: `"apps": ["Yotpo"]` |
+| **An agency** | Find active stores in your country: `"countries": ["GB"], "newProductWithinDays": 30` |
+| **A supplier or logistics company** | Find stores in your niche with a real catalog: `"keywords": ["coffee"], "minProducts": 50` |
+| **A sales or data team** | Paste your own domains and learn which are Shopify or WooCommerce |
 
-A field is `null` when the store does not publish it.
+## How to use it
+
+1. Choose the platforms and, if you like, countries, niche keywords, apps or catalog size.
+2. Set **Maximum stores** and click **Start**.
+3. Download the table as Excel, CSV or JSON, or read it through the API.
+
+Active UK Shopify stores with at least 20 products:
+
+```json
+{
+  "platforms": ["shopify"],
+  "countries": ["GB"],
+  "minProducts": 20,
+  "newProductWithinDays": 90,
+  "maxStores": 500
+}
+```
+
+Your own list:
+
+```json
+{ "domains": ["allbirds.com", "deathwishcoffee.com", "github.com"] }
+```
+
+## What you get
+
+One row per store:
 
 ```json
 {
@@ -50,47 +65,50 @@ A field is `null` when the store does not publish it.
 }
 ```
 
-`popularityRank` is only filled in when you search, not when you check your own domains.
+| Field | Meaning |
+| --- | --- |
+| `domain`, `url` | Address of the store |
+| `platform` | `shopify` or `woocommerce` |
+| `storeName`, `description` | How the store presents itself |
+| `country`, `city` | Published by Shopify stores. For WooCommerce, the country comes from the domain ending, and there is no city. |
+| `language`, `currency` | Language of the home page and currency of the prices |
+| `productCount` | Number of published products |
+| `medianPrice` | Median price of up to 50 products, in the store's currency |
+| `lastProductAddedAt` | When the newest product found was published. For Shopify, it looks at up to 50 products. |
+| `theme` | Theme in use |
+| `apps` | Marketing, review, support and payment apps loaded by the home page |
+| `shopifyDomain` | The permanent `.myshopify.com` address |
+| `popularityRank` | 10000 means the site is among the 10,000 most visited in Chrome |
+| `checkedAt` | When the store was opened |
 
-## Examples
+A field is `null` when the store does not publish it. `popularityRank` is only filled in when you search, not when you check your own domains.
 
-Active UK Shopify stores with at least 20 products:
+## Questions
 
-```json
-{ "platforms": ["shopify"], "countries": ["GB"], "minProducts": 20, "newProductWithinDays": 90, "maxStores": 500 }
-```
+**How much does it cost?**
+$4 per 1,000 stores delivered. Set a maximum cost per run and the Actor stops when it reaches it.
 
-Coffee stores that use Klaviyo:
+**Does it return e-mails or phone numbers?**
+No. It returns information about the store, never contacts or people.
 
-```json
-{ "keywords": ["coffee"], "apps": ["Klaviyo"], "maxStores": 100, "maxSitesToCheck": 50000 }
-```
+**Why did I get fewer stores than I asked for?**
+Narrow filters need more sites checked. Raise **Maximum sites to check**. WooCommerce stores are also rarer than Shopify stores on this list, so those searches take longer.
 
-Check your own list. Domains that are not stores are free:
+**Can I find brand-new or very small stores?**
+Only if they are among the million most visited sites in Chrome. For any other store, paste its domain.
 
-```json
-{ "domains": ["allbirds.com", "deathwishcoffee.com", "github.com"] }
-```
+**How do I continue a list?**
+The same search returns the same stores first. Paste the ones you have in **Domains to skip**.
 
-## Price
+**Why is a store I know missing?**
+Stores that hide their catalog are left out of searches, and stores with a custom-built front end may not be recognized. If you paste the domain of a store that hides its catalog, you get the platform with empty catalog fields.
 
-You pay per store delivered. Sites that are not stores, do not answer or do not match your filters are free. Set a maximum cost per run and the Actor stops when it reaches it.
-
-## Good to know
-
-- Stores come from the million most visited sites in Chrome. Very small or brand-new stores are not there. To check those, paste their domains.
-- Shopify stores are much more common on this list than WooCommerce stores, so a WooCommerce search takes longer.
-- Narrow filters need more sites checked. If you get few stores, raise **Maximum sites to check**.
-- The same search returns the same stores first. To continue a list, paste the ones you have in **Domains to skip**.
-- Stores that hide their catalog are left out of searches. When you check your own domains, they come back with the platform and empty catalog fields.
-- Stores built with a custom front end may not be recognized.
-- There are no e-mails, phone numbers or people in the results, only information about the store.
+**Something is wrong or missing?**
+Open an issue on the **Issues** tab.
 
 ## Apps recognized
 
 Afterpay, Attentive, Boost Search, Google Analytics, Google Tag Manager, Gorgias, Hotjar, HubSpot, Intercom, Judge.me, Klarna, Klaviyo, Loox, LoyaltyLion, Mailchimp, Meta Pixel, Microsoft Clarity, Nosto, Okendo, Omnisend, PageFly, Pinterest Tag, Postscript, Privy, RD Station, Rebuy, Recharge, Searchanise, Smile.io, Stamped.io, Tidio, TikTok Pixel, Triple Whale, Trustpilot, Yotpo, Zendesk.
-
-Missing one? Open an issue on the Issues tab.
 
 ## Sources
 

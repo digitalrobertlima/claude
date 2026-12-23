@@ -39,3 +39,7 @@ Cada versão é compilada e testada na Apify antes de os clientes a receberem. O
 - Só dados públicos de empresas e produtos. Nada de telefone, e-mail ou perfil de pessoas.
 - O cliente paga por resultado entregue. Falha não é cobrada.
 - O repositório é público: nada de chaves nem de faturamento.
+
+## Aparência na loja
+
+Cada robô tem uma pasta `imagens/` com `icone.png` (512 × 512) e `capa.png`. A capa aparece no `README.md` do robô pelo endereço dela no GitHub. A Apify não aceita o ícone pela API: ele é enviado à mão no Apify Console, em **Publishing > Display information**.
