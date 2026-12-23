@@ -6,10 +6,13 @@ import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { carregarRobo, RAIZ } from './robos.js';
 
+// UV_THREADPOOL_SIZE: o Node resolve nomes de site em 4 filas por padrão, o que trava
+// robôs que visitam muitos sites diferentes ao mesmo tempo.
 const dockerfile = (pasta) => `FROM apify/actor-node:24
 COPY --chown=myuser:myuser package.json package-lock.json ./
 RUN npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund
 COPY --chown=myuser:myuser . ./
+ENV UV_THREADPOOL_SIZE=64
 CMD ["node", "${pasta}/src/main.js"]
 `;
 

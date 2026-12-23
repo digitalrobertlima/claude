@@ -1,0 +1,17 @@
+[
+  {
+    "nome": "lojas conhecidas",
+    "entrada": { "domains": ["allbirds.com", "www.gymshark.com", "https://deathwishcoffee.com/collections/all", "ruggable.com", "porterandyork.com", "bluestarcoffeeroasters.com", "github.com", "wikipedia.org", "nao-existe-zzz-987.com"] },
+    "minimo": 4
+  },
+  {
+    "nome": "busca com filtros",
+    "entrada": { "platforms": ["shopify"], "countries": ["GB"], "minProducts": 20, "newProductWithinDays": 90, "maxStores": 10, "maxSitesToCheck": 2000 },
+    "minimo": 5
+  },
+  {
+    "nome": "só WooCommerce",
+    "entrada": { "platforms": ["woocommerce"], "maxStores": 10, "maxSitesToCheck": 2000 },
+    "minimo": 5
+  }
+]

@@ -64,7 +64,30 @@ export function criarBuscador({
     }
 
     return {
+        /** Para quem precisa dos cabeçalhos ou de ler só parte da página. */
+        abrir: (url, ler, opcoes) => buscar(url, opcoes, ler),
         json: (url, opcoes) => buscar(url, opcoes, (r) => r.json()),
         texto: (url, opcoes) => buscar(url, opcoes, (r) => r.text()),
     };
+}
+
+/**
+ * Lê o corpo até `maximo` letras. Depois das primeiras `amostra`, `continuar`
+ * decide se vale baixar o resto, para não gastar tráfego com página inútil.
+ */
+export async function lerParte(resposta, { maximo, amostra = maximo, continuar = () => true }) {
+    if (!resposta.body) return '';
+    const decodificador = new TextDecoder();
+    let texto = '';
+    let decidiu = false;
+    // Sair do laço cancela o resto do download.
+    for await (const pedaco of resposta.body) {
+        texto += decodificador.decode(pedaco, { stream: true });
+        if (!decidiu && texto.length >= amostra) {
+            decidiu = true;
+            if (!continuar(texto)) break;
+        }
+        if (texto.length >= maximo) break;
+    }
+    return texto.slice(0, maximo);
 }
