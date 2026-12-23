@@ -1,0 +1,46 @@
+{
+  "title": "Bulk Lighthouse Audit input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Pages or sites",
+      "type": "array",
+      "description": "Web addresses to audit, one per line.",
+      "editor": "stringList",
+      "prefill": ["https://example.com"],
+      "minItems": 1,
+      "maxItems": 5000
+    },
+    "device": {
+      "title": "Device",
+      "type": "string",
+      "description": "Lighthouse simulates a mid-range phone on a slow connection, or a desktop computer. Both means two audits per page.",
+      "editor": "select",
+      "enum": ["mobile", "desktop", "both"],
+      "enumTitles": ["Mobile", "Desktop", "Both"],
+      "default": "mobile"
+    },
+    "wholeSite": {
+      "title": "Audit the whole site",
+      "type": "boolean",
+      "description": "Find more pages of each site in its sitemap and audit them too.",
+      "default": false
+    },
+    "maxPagesPerSite": {
+      "title": "Maximum pages per site",
+      "type": "integer",
+      "description": "Only used when you audit the whole site.",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 20
+    },
+    "htmlReport": {
+      "title": "Full HTML report",
+      "type": "boolean",
+      "description": "Save the complete Lighthouse report of each audit and link to it in the results.",
+      "default": true
+    }
+  },
+  "required": ["urls"]
+}

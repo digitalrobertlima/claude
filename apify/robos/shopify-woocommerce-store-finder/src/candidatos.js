@@ -1,6 +1,7 @@
 // De onde saem os sites a conferir: a lista do Chrome com o milhão de sites mais visitados.
 
 import { gunzipSync } from 'node:zlib';
+import { lerEndereco } from '../../../comum/enderecos.js';
 
 const LISTA = 'https://raw.githubusercontent.com/zakird/crux-top-lists/main/data/global/current.csv.gz';
 const PARECE_LOJA = /shop|store|loja|boutique|tienda|butik|negozio|sklep|magasin|winkel|wear|fashion|cosmetic|jewel|supplement|coffee/;
@@ -18,16 +19,7 @@ export function paisDoDominio(host) {
     return fim === 'uk' ? 'GB' : fim.toUpperCase();
 }
 
-/** Aceita "loja.com", "www.loja.com/x" ou "https://loja.com". */
-export function origemDe(texto) {
-    try {
-        const url = new URL(/^https?:\/\//i.test(texto.trim()) ? texto.trim() : `https://${texto.trim()}`);
-        // Sem ponto é nome de rede interna; terminando em número é endereço IP.
-        return /\.[a-z][a-z0-9-]*$/i.test(url.hostname) ? url.origin : null;
-    } catch {
-        return null;
-    }
-}
+export const origemDe = (texto) => lerEndereco(texto)?.origin ?? null;
 
 /**
  * Põe na frente quem tem mais chance de servir, para o cliente esperar menos:

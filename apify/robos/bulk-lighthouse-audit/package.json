@@ -1,0 +1,10 @@
+{
+  "name": "bulk-lighthouse-audit",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "apify": "4.0.0",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "actorSpecification": 1,
+  "name": "bulk-lighthouse-audit",
+  "title": "Bulk Lighthouse Audit: Speed, SEO & Accessibility",
+  "description": "Audit hundreds of pages, or a whole site from its sitemap, with real Lighthouse in Chrome. Get speed, SEO and accessibility scores, lab Web Vitals, the fixes that save the most time and a full report for each page. No API key.",
+  "version": "0.1",
+  "input": "./input_schema.json",
+  "minMemoryMbytes": 4096,
+  "maxMemoryMbytes": 16384,
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "fields": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" },
+          "finalUrl": { "type": ["string", "null"] },
+          "device": { "type": "string", "enum": ["mobile", "desktop"] },
+          "performance": { "type": ["integer", "null"] },
+          "accessibility": { "type": ["integer", "null"] },
+          "bestPractices": { "type": ["integer", "null"] },
+          "seo": { "type": ["integer", "null"] },
+          "lcpMs": { "type": ["integer", "null"] },
+          "cls": { "type": ["number", "null"] },
+          "tbtMs": { "type": ["integer", "null"] },
+          "fcpMs": { "type": ["integer", "null"] },
+          "speedIndexMs": { "type": ["integer", "null"] },
+          "serverResponseMs": { "type": ["integer", "null"] },
+          "pageWeightKb": { "type": ["integer", "null"] },
+          "speedFixes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fix": { "type": "string" },
+                "savingsMs": { "type": "integer" },
+                "detail": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "seoIssues": { "type": "array", "items": { "type": "string" } },
+          "accessibilityIssues": { "type": "array", "items": { "type": "string" } },
+          "reportUrl": { "type": ["string", "null"] },
+          "lighthouseVersion": { "type": "string" },
+          "auditedAt": { "type": "string" },
+          "error": { "type": "string" }
+        },
+        "required": ["url"]
+      },
+      "views": {
+        "overview": {
+          "title": "Scores",
+          "transformation": {
+            "fields": ["url", "device", "performance", "seo", "accessibility", "bestPractices", "lcpMs", "cls", "tbtMs", "pageWeightKb", "reportUrl", "error"]
+          },
+          "display": { "component": "table" }
+        }
+      }
+    }
+  }
+}
