@@ -1,0 +1,64 @@
+name: Robôs da Apify
+
+on:
+  pull_request:
+    paths: ['apify/**', '.github/workflows/apify.yml']
+  push:
+    branches: [main]
+    paths: ['apify/**', '.github/workflows/apify.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: apify
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run validar
+      - run: npm test
+      - name: Rodar cada robô contra o site de verdade
+        run: npm run provar
+      - name: Compilar a imagem como a Apify compila
+        run: |
+          pasta=$(npm run -s montar -- modelo)
+          docker build -q -f "$pasta/.actor/Dockerfile" "$pasta"
+
+  publicar:
+    needs: testar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Publicar na Apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "::warning::O segredo APIFY_TOKEN ainda não existe, então nada foi publicado."
+            exit 0
+          fi
+          npm run publicar

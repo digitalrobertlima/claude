@@ -1,0 +1,58 @@
+// Junta o robô com o código comum no formato que a Apify compila.
+// A árvore de pastas é mantida, então os imports relativos continuam valendo.
+
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { carregarRobo, RAIZ } from './robos.js';
+
+const dockerfile = (pasta) => `FROM apify/actor-node:24
+COPY --chown=myuser:myuser package.json package-lock.json ./
+RUN npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund
+COPY --chown=myuser:myuser . ./
+CMD ["node", "${pasta}/src/main.js"]
+`;
+
+function lerPasta(base, raiz) {
+    return readdirSync(base, { recursive: true, withFileTypes: true })
+        .filter((d) => d.isFile())
+        .map((d) => join(d.parentPath, d.name))
+        .map((caminho) => ({
+            name: relative(raiz, caminho).replaceAll('\\', '/'),
+            format: 'TEXT',
+            content: readFileSync(caminho, 'utf8'),
+        }));
+}
+
+export function montar(pasta, raiz = RAIZ) {
+    const robo = carregarRobo(pasta, raiz);
+    const texto = (name, content) => ({ name, format: 'TEXT', content });
+    const actor = { ...robo.actor, dockerfile: './Dockerfile', readme: './README.md' };
+    return [
+        texto('.actor/actor.json', `${JSON.stringify(actor, null, 2)}\n`),
+        texto('.actor/input_schema.json', `${JSON.stringify(robo.entrada, null, 2)}\n`),
+        texto('.actor/Dockerfile', dockerfile(pasta)),
+        texto('.actor/README.md', robo.leiame),
+        texto('package.json', readFileSync(join(raiz, 'package.json'), 'utf8')),
+        texto('package-lock.json', readFileSync(join(raiz, 'package-lock.json'), 'utf8')),
+        ...lerPasta(join(raiz, 'comum'), raiz),
+        ...lerPasta(join(raiz, pasta, 'src'), raiz),
+    ].sort((a, b) => (a.name < b.name ? -1 : 1));
+}
+
+export function gravar(arquivos, destino) {
+    rmSync(destino, { recursive: true, force: true });
+    for (const { name, content } of arquivos) {
+        const caminho = join(destino, name);
+        mkdirSync(dirname(caminho), { recursive: true });
+        writeFileSync(caminho, content);
+    }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const pasta = process.argv[2];
+    if (!pasta) throw new Error('Uso: npm run montar -- robos/<nome>');
+    const destino = join(RAIZ, '.montado', pasta);
+    gravar(montar(pasta), destino);
+    console.log(destino);
+}

@@ -1,0 +1,17 @@
+{
+  "title": "npm Package Facts input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "packages": {
+      "title": "Packages",
+      "type": "array",
+      "description": "npm package names, one per line.",
+      "editor": "stringList",
+      "prefill": ["express", "@types/node"],
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  },
+  "required": ["packages"]
+}
