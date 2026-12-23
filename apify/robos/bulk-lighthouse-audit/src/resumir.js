@@ -9,14 +9,21 @@ function correcoesDeVelocidade(lhr) {
     return lhr.categories.performance.auditRefs
         .map(({ id }) => lhr.audits[id])
         .filter((a) => a.score !== null && a.score < 0.9 && a.metricSavings)
-        .map((a) => ({
-            fix: semCrases(a.title),
-            savingsMs: inteiro(Math.max(0, a.metricSavings.LCP ?? 0, a.metricSavings.FCP ?? 0, a.metricSavings.TBT ?? 0, a.metricSavings.INP ?? 0)),
-            detail: a.displayValue ?? null,
-        }))
-        .filter((f) => f.savingsMs > 0)
+        .map((a) => {
+            const { CLS = 0, ...tempos } = a.metricSavings;
+            return {
+                fix: semCrases(a.title),
+                savingsMs: inteiro(Math.max(0, ...Object.values(tempos))),
+                improves: Object.entries(a.metricSavings).filter(([, ganho]) => ganho > 0).map(([metrica]) => metrica),
+                detail: a.displayValue ?? null,
+                estabilidade: CLS >= 0.05,
+            };
+        })
+        // Pular de lugar enquanto carrega não custa tempo, mas derruba a nota.
+        .filter((f) => f.savingsMs > 0 || f.estabilidade)
         .sort((a, b) => b.savingsMs - a.savingsMs)
-        .slice(0, 5);
+        .slice(0, 5)
+        .map(({ estabilidade, ...f }) => f);
 }
 
 function problemas(lhr, categoria) {

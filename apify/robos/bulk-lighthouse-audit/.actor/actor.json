@@ -34,6 +34,7 @@
               "properties": {
                 "fix": { "type": "string" },
                 "savingsMs": { "type": "integer" },
+                "improves": { "type": "array", "items": { "type": "string" } },
                 "detail": { "type": ["string", "null"] }
               }
             }
