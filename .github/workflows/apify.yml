@@ -22,7 +22,7 @@ defaults:
 jobs:
   testar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,11 +39,11 @@ jobs:
         run: |
           pasta=$(npm run -s montar -- robos/bulk-lighthouse-audit)
           docker build -q -t v -f "$pasta/.actor/Dockerfile" "$pasta"
-          for i in 1 2 3; do
+          for i in 1 2 4 1 2 4; do echo "== $i"
             dados=$(mktemp -d); mkdir -p "$dados/key_value_stores/default"
-            echo '{"urls":["https://example.com","https://example.com/?b","https://www.gov.uk","https://www.gov.uk/?b","https://www.gov.uk/browse","https://balsamiq.com","https://balsamiq.com/?b"]}' > "$dados/key_value_stores/default/INPUT.json"
+            echo '{"urls":["https://example.com","https://balsamiq.com","https://www.sahomashop.com","https://www.allbirds.com","https://www.nytimes.com","https://deathwishcoffee.com"]}' > "$dados/key_value_stores/default/INPUT.json"
             chmod -R 777 "$dados"
-            docker run --rm --memory 4096m --cpus 1 -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 v | grep performance
+            docker run --rm --memory 4096m --cpus $i -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 v | grep performance
             cat "$dados"/datasets/default/0*.json | grep -E '"(url|cls|tbtMs)"' | paste - - -
           done
       - name: Rodar cada robô contra o site de verdade
