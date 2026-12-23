@@ -1,0 +1,92 @@
+{
+  "title": "Shopify & WooCommerce Store Finder input",
+  "description": "Search for stores with the filters below, or paste a list of domains to check.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "platforms": {
+      "title": "Platforms",
+      "type": "array",
+      "description": "Which kind of store to return. Leave empty for both.",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["shopify", "woocommerce"], "enumTitles": ["Shopify", "WooCommerce"] },
+      "prefill": ["shopify", "woocommerce"]
+    },
+    "countries": {
+      "title": "Countries",
+      "type": "array",
+      "description": "Two-letter country codes, such as US, GB, DE or BR. Shopify stores publish their country. For WooCommerce it comes from the domain ending, so WooCommerce stores on .com are left out when you use this filter.",
+      "editor": "stringList"
+    },
+    "keywords": {
+      "title": "Niche keywords",
+      "type": "array",
+      "description": "Keep stores whose name, description or domain contains any of these words, such as coffee, skincare or pet.",
+      "editor": "stringList"
+    },
+    "apps": {
+      "title": "Apps",
+      "type": "array",
+      "description": "Keep stores whose home page loads any of these apps, such as Klaviyo, Yotpo or Judge.me. The page description lists all the apps recognized.",
+      "editor": "stringList"
+    },
+    "maxStores": {
+      "title": "Maximum stores",
+      "type": "integer",
+      "description": "The run stops when it has delivered this many stores.",
+      "minimum": 1,
+      "maximum": 5000,
+      "prefill": 10,
+      "default": 100
+    },
+    "minProducts": {
+      "title": "Minimum products",
+      "type": "integer",
+      "description": "Leave out stores with fewer products than this. Stores that hide their product count are left out too.",
+      "minimum": 0
+    },
+    "maxProducts": {
+      "title": "Maximum products",
+      "type": "integer",
+      "description": "Leave out stores with more products than this. Stores that hide their product count are left out too.",
+      "minimum": 0
+    },
+    "newProductWithinDays": {
+      "title": "Added a product in the last days",
+      "type": "integer",
+      "description": "Keep only active stores that published a new product within this many days.",
+      "minimum": 1
+    },
+    "maxPopularityRank": {
+      "title": "Popularity",
+      "type": "string",
+      "description": "Only stores among the most visited sites in Chrome worldwide.",
+      "editor": "select",
+      "enum": ["10000", "50000", "100000", "500000", "1000000"],
+      "enumTitles": ["Top 10,000", "Top 50,000", "Top 100,000", "Top 500,000", "Top 1,000,000"],
+      "default": "1000000"
+    },
+    "excludeDomains": {
+      "title": "Domains to skip",
+      "type": "array",
+      "description": "Stores you already have.",
+      "editor": "stringList"
+    },
+    "maxSitesToCheck": {
+      "title": "Maximum sites to check",
+      "type": "integer",
+      "description": "How many sites the run may open while looking for matches. Raise it when narrow filters return few stores.",
+      "minimum": 100,
+      "maximum": 50000,
+      "default": 20000
+    },
+    "domains": {
+      "title": "Check these domains instead",
+      "type": "array",
+      "description": "Paste domains to find out which are Shopify or WooCommerce stores. All the filters above are ignored. Domains that are not stores are free.",
+      "editor": "stringList",
+      "maxItems": 20000
+    }
+  },
+  "required": []
+}

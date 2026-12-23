@@ -1,0 +1,13 @@
+{
+  "publico": true,
+  "categorias": ["ECOMMERCE", "LEAD_GENERATION"],
+  "seoTitle": "Shopify & WooCommerce Store Finder, Live",
+  "seoDescription": "Find Shopify and WooCommerce stores by country, niche, app and catalog size. Each store is checked live: theme, apps, product count, prices and newest product.",
+  "precos": {
+    "result": {
+      "titulo": "Store",
+      "descricao": "One live store that matches your filters. Sites that are not stores or do not answer are free.",
+      "usd": 0.004
+    }
+  }
+}
