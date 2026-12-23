@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, test } from 'node:test';
 import { brotliDecompressSync } from 'node:zlib';
+import Ajv from 'ajv';
 import { ApifyClient } from 'apify-client';
 import { montar } from '../scripts/montar.js';
 import { mesmoPreco, montarPreco, publicar } from '../scripts/publicar.js';
-import { carregarRobo } from '../scripts/robos.js';
+import { carregarRobo, listarPastas } from '../scripts/robos.js';
 import { validar } from '../scripts/validar.js';
 
 const calado = () => {};
@@ -160,6 +162,18 @@ test('o pacote leva o código comum, o do robô e nada de testes', () => {
         assert.ok(nomes.includes(nome), nome);
     }
     assert.ok(!nomes.some((n) => n.includes('testes') || n.includes('scripts') || n.includes('node_modules')));
+});
+
+test('o que vai para a Apify segue os formatos oficiais dela, inclusive a saída que a loja exige', () => {
+    const esquema = (nome) => JSON.parse(readFileSync(new URL(`../node_modules/@apify/json_schemas/schemas/${nome}`, import.meta.url), 'utf8'));
+    const ajv = new Ajv({ strict: false, allErrors: true });
+    for (const nome of ['input', 'output', 'dataset', 'key_value_store']) ajv.addSchema(esquema(`${nome}.schema.json`));
+    const conferir = ajv.compile(esquema('actor.schema.json'));
+    for (const pasta of ['modelo', ...listarPastas()]) {
+        const actor = JSON.parse(montar(pasta).find((a) => a.name === '.actor/actor.json').content);
+        assert.ok(conferir(actor), `${pasta}: ${JSON.stringify(conferir.errors)}`);
+        assert.ok(actor.output.properties.results);
+    }
 });
 
 test('a validação aponta o que a Apify recusaria', () => {

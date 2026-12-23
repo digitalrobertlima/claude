@@ -16,6 +16,13 @@ ENV UV_THREADPOOL_SIZE=64
 CMD ["node", "${pasta}/src/main.js"]
 `;
 
+// A loja só publica robô que descreve a própria saída. Todos entregam só a tabela de resultados.
+const SAIDA = {
+    actorOutputSchemaVersion: 1,
+    title: 'Output',
+    properties: { results: { type: 'string', title: 'Results', template: '{{links.apiDefaultDatasetUrl}}/items' } },
+};
+
 function lerPasta(base, raiz) {
     return readdirSync(base, { recursive: true, withFileTypes: true })
         .filter((d) => d.isFile())
@@ -30,7 +37,7 @@ function lerPasta(base, raiz) {
 export function montar(pasta, raiz = RAIZ) {
     const robo = carregarRobo(pasta, raiz);
     const texto = (name, content) => ({ name, format: 'TEXT', content });
-    const actor = { ...robo.actor, dockerfile: './Dockerfile', readme: './README.md' };
+    const actor = { ...robo.actor, output: SAIDA, dockerfile: './Dockerfile', readme: './README.md' };
     return [
         texto('.actor/actor.json', `${JSON.stringify(actor, null, 2)}\n`),
         texto('.actor/input_schema.json', `${JSON.stringify(robo.entrada, null, 2)}\n`),
