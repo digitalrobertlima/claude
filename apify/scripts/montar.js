@@ -10,7 +10,7 @@ import { carregarRobo, RAIZ } from './robos.js';
 // robôs que visitam muitos sites diferentes ao mesmo tempo.
 const dockerfile = (pasta) => `FROM apify/actor-node:24
 COPY --chown=myuser:myuser package.json package-lock.json ./
-RUN npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY --chown=myuser:myuser . ./
 ENV UV_THREADPOOL_SIZE=64
 CMD ["node", "${pasta}/src/main.js"]
