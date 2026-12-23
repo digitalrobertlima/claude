@@ -1,6 +1,7 @@
 {
   "publico": true,
   "imagem": "apify/actor-node-puppeteer-chrome:24",
+  "tempoMaximoSegundos": 86400,
   "categorias": ["SEO_TOOLS", "DEVELOPER_TOOLS"],
   "seoTitle": "Bulk Lighthouse Audit: Speed & SEO Checker",
   "seoDescription": "Run Lighthouse on hundreds of pages or a whole sitemap. Speed, SEO and accessibility scores, Web Vitals, top fixes and full reports. No API key needed.",
@@ -8,7 +9,7 @@
     "result": {
       "titulo": "Page audit",
       "descricao": "One page audited on one device. Audits that fail are free.",
-      "usd": 0.02
+      "usd": 0.025
     }
   }
 }

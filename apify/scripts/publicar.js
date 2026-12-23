@@ -101,7 +101,7 @@ export async function publicar(cliente, robo, arquivos, registrar = console.log)
         seoDescription: robo.loja.seoDescription,
         categories: robo.loja.categorias,
         actorPermissionLevel: 'LIMITED_PERMISSIONS',
-        defaultRunOptions: { build: 'latest', memoryMbytes: robo.actor.minMemoryMbytes ?? 256, timeoutSecs: 3600 },
+        defaultRunOptions: { build: 'latest', memoryMbytes: robo.actor.minMemoryMbytes ?? 256, timeoutSecs: robo.loja.tempoMaximoSegundos ?? 3600 },
         exampleRunInput: { body: JSON.stringify(entradaDeExemplo(robo.entrada)), contentType: 'application/json; charset=utf-8' },
     });
 

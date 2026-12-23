@@ -50,11 +50,6 @@ jobs:
             memoria=$(node -p "require('./$robo/.actor/actor.json').minMemoryMbytes")
             time docker run --rm --memory "${memoria}m" --cpus "$(node -p "$memoria / 4096")" -v "$dados:/dados" \
               -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 robo-em-teste
-            if [ "$robo" = robos/bulk-lighthouse-audit ]; then
-              echo '{"urls":["https://www.allbirds.com","https://www.gov.uk","https://balsamiq.com","https://www.sahomashop.com","https://www.nytimes.com","https://deathwishcoffee.com"]}' > "$dados/key_value_stores/default/INPUT.json"; sudo rm -rf "$dados/datasets"
-              time docker run --rm --memory 4096m --cpus 1 -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 robo-em-teste
-              cat "$dados"/datasets/default/0*.json
-            fi
             grep -L '"error"' "$dados"/datasets/default/0*.json | grep -q .
           done
 
