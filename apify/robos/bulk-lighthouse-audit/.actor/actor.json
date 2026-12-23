@@ -5,8 +5,8 @@
   "description": "Audit hundreds of pages, or a whole site from its sitemap, with real Lighthouse in Chrome. Get speed, SEO and accessibility scores, lab Web Vitals, the fixes that save the most time and a full report for each page. No API key.",
   "version": "0.1",
   "input": "./input_schema.json",
-  "minMemoryMbytes": 4096,
-  "maxMemoryMbytes": 16384,
+  "minMemoryMbytes": 8192,
+  "maxMemoryMbytes": 32768,
   "storages": {
     "dataset": {
       "actorSpecification": 1,

@@ -4,7 +4,7 @@ import { setTimeout as esperar } from 'node:timers/promises';
 import { launch } from 'chrome-launcher';
 
 const TRABALHADOR = fileURLToPath(new URL('./lighthouse.js', import.meta.url));
-const LIMITE_MS = 120_000;
+const LIMITE_MS = 90_000;
 
 const FLAGS = ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
 

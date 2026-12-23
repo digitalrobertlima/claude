@@ -6,7 +6,7 @@
 - **What to fix first.** The fixes for each page, sorted by the time they are expected to save.
 - **The full report too.** Every row links to the complete Lighthouse HTML report, ready to send to a client or developer.
 - **No API key, no daily quota.** The audits run in a real Chrome inside the Actor.
-- **Failed audits are free.** $25 per 1,000 audits, which is 2.5 cents each.
+- **Failed audits are free.** $30 per 1,000 audits, which is 3 cents each.
 
 ## Who uses it
 
@@ -97,10 +97,10 @@ If a page could not be audited, its row has the reason in `error`, and it is fre
 ## Questions
 
 **How much does it cost?**
-$25 per 1,000 audits. One audit is one page on one device. Set a maximum cost per run and the Actor stops when it reaches it.
+$30 per 1,000 audits. One audit is one page on one device. Set a maximum cost per run and the Actor stops when it reaches it.
 
 **How long does it take?**
-Usually 10 to 60 seconds per audit, depending on how heavy the page is. Give the run more memory to go faster: it audits one page at a time for each 4 GB, so 16 GB audits four at a time. The price per audit stays the same. A run stops after 24 hours by default, so split very large lists.
+Usually 10 to 60 seconds per audit, depending on how heavy the page is. Give the run more memory to go faster: it audits one page at a time for each 8 GB, so 32 GB audits four at a time. The price per audit stays the same. A run stops after 24 hours by default, so split very large lists.
 
 **Why is the score different from PageSpeed Insights?**
 Lighthouse scores change from one run to the next, even on the same computer, and PageSpeed Insights tests from other machines and locations. A difference of 5 to 10 points is common, and a page that loads things in a different order each time can vary more. Before you act on one low score, audit that page again.

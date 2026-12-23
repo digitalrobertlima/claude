@@ -14,7 +14,7 @@ const { lhr, report } = await lighthouse(
         onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
         // As capturas de tela pesam e só servem ao relatório.
         disableFullPageScreenshot: !comRelatorio,
-        maxWaitForLoad: 45_000,
+        maxWaitForLoad: 30_000,
     },
     dispositivo === 'desktop' ? desktopConfig : undefined,
 );

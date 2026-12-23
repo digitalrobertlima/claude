@@ -104,3 +104,21 @@ test('coletar não repete páginas, audita nos dois aparelhos e devolve falhas s
     assert.notEqual(guardados[0][0], guardados[1][0]);
     assert.equal((texto.match(/"reportUrl":"https:\/\/guardado\/report-/g) ?? []).length, 2);
 });
+
+test('coletar só audita duas páginas ao mesmo tempo quando há 16 GB', async (t) => {
+    const antes = process.env.ACTOR_MEMORY_MBYTES;
+    t.after(() => (antes === undefined ? delete process.env.ACTOR_MEMORY_MBYTES : (process.env.ACTOR_MEMORY_MBYTES = antes)));
+    for (const [memoria, esperado] of [['8192', 1], ['16384', 2]]) {
+        process.env.ACTOR_MEMORY_MBYTES = memoria;
+        let agora = 0;
+        let maximo = 0;
+        const auditar = async () => {
+            maximo = Math.max(maximo, ++agora);
+            await new Promise((r) => setTimeout(r, 5));
+            agora--;
+            return { lhr: relatorio() };
+        };
+        await juntar(coletar({ urls: ['a.com', 'b.com', 'c.com', 'd.com'] }, { buscador: buscadorDe({}), auditar }));
+        assert.equal(maximo, esperado);
+    }
+});

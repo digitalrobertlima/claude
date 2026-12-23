@@ -7,8 +7,9 @@ import { auditar as auditarDeVerdade } from './auditar.js';
 import { paginasDoSite } from './paginas.js';
 import { resumir } from './resumir.js';
 
-// A Apify dá um processador a cada 4 GB. Dividir um processador entre dois testes piora as notas.
-const aoMesmoTempo = () => Math.max(1, Math.floor(Number(process.env.ACTOR_MEMORY_MBYTES ?? 0) / 4096));
+// A Apify dá um processador a cada 4 GB. Com menos de dois por auditoria, o Chrome disputa espaço
+// com a própria página e o tempo de travamento medido (TBT) triplica.
+const aoMesmoTempo = () => Math.max(1, Math.floor(Number(process.env.ACTOR_MEMORY_MBYTES ?? 0) / 8192));
 
 const MENSAGENS = {
     CHROME_INTERSTITIAL_ERROR: 'The site does not exist or its security certificate is not valid',

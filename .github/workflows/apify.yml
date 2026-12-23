@@ -22,7 +22,7 @@ defaults:
 jobs:
   testar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,17 +35,15 @@ jobs:
         run: for p in robos/*/package.json; do npm ci --prefix "$(dirname "$p")" --ignore-scripts --no-audit --no-fund; done
       - run: npm run validar
       - run: npm test
-      - name: TEMPORÁRIO medir a variação das notas
+      - name: TEMPORÁRIO medir tempo e falhas
         run: |
           pasta=$(npm run -s montar -- robos/bulk-lighthouse-audit)
           docker build -q -t v -f "$pasta/.actor/Dockerfile" "$pasta"
-          for i in 1 2 4 1 2 4; do echo "== $i"
-            dados=$(mktemp -d); mkdir -p "$dados/key_value_stores/default"
-            echo '{"urls":["https://example.com","https://balsamiq.com","https://www.sahomashop.com","https://www.allbirds.com","https://www.nytimes.com","https://deathwishcoffee.com"]}' > "$dados/key_value_stores/default/INPUT.json"
-            chmod -R 777 "$dados"
-            docker run --rm --memory 4096m --cpus $i -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 v | grep performance
-            cat "$dados"/datasets/default/0*.json | grep -E '"(url|cls|tbtMs)"' | paste - - -
-          done
+          dados=$(mktemp -d); mkdir -p "$dados/key_value_stores/default"
+          echo '{"urls":["https://example.com","https://balsamiq.com","https://www.sahomashop.com","https://www.nytimes.com","https://deathwishcoffee.com","https://www.theguardian.com","https://www.bbc.com","https://github.com","https://www.gymshark.com"]}' > "$dados/key_value_stores/default/INPUT.json"
+          chmod -R 777 "$dados"
+          time docker run --rm --memory 8192m --cpus 2 -v "$dados:/dados" -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 -e ACTOR_MEMORY_MBYTES=8192 v
+          cat "$dados"/datasets/default/0*.json | grep -E '"(url|error|tbtMs)"'
       - name: Rodar cada robô contra o site de verdade
         run: npm run provar
       - name: Compilar e rodar como na Apify, que dá um processador a cada 4 GB
