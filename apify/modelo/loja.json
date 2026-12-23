@@ -1,0 +1,13 @@
+{
+  "publico": false,
+  "categorias": ["DEVELOPER_TOOLS"],
+  "seoTitle": "npm Package Facts: version, license, deps",
+  "seoDescription": "Look up the latest version, license, dependency count and last release date of npm packages in bulk. Export to JSON, CSV or Excel, or call it from the API.",
+  "precos": {
+    "result": {
+      "titulo": "Package result",
+      "descricao": "One package looked up and saved. Failed lookups are free.",
+      "usd": 0.002
+    }
+  }
+}

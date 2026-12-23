@@ -1,0 +1,36 @@
+{
+  "actorSpecification": 1,
+  "name": "npm-package-facts",
+  "title": "npm Package Facts",
+  "description": "Get the latest version, license, dependency count and last release date of any npm package.",
+  "version": "0.1",
+  "input": "./input_schema.json",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "fields": {
+        "type": "object",
+        "properties": {
+          "package": { "type": "string" },
+          "latestVersion": { "type": ["string", "null"] },
+          "license": { "type": ["string", "null"] },
+          "dependencies": { "type": "integer" },
+          "lastPublishedAt": { "type": ["string", "null"] },
+          "error": { "type": "string" }
+        },
+        "required": ["package"]
+      },
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": ["package", "latestVersion", "license", "dependencies", "lastPublishedAt", "error"]
+          },
+          "display": { "component": "table" }
+        }
+      }
+    }
+  }
+}
