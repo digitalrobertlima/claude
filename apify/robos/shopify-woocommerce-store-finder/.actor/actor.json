@@ -5,8 +5,8 @@
   "description": "Find popular Shopify and WooCommerce stores by country, niche, app and catalog size. Every store is opened during your run, so you never pay for dead ones. Get platform, theme, apps, product count, median price and date of the newest product.",
   "version": "0.1",
   "input": "./input_schema.json",
-  "minMemoryMbytes": 512,
-  "maxMemoryMbytes": 2048,
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 4096,
   "storages": {
     "dataset": {
       "actorSpecification": 1,

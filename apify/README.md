@@ -6,6 +6,7 @@ Robôs (Actors) que coletam dados públicos de empresas e produtos e são vendid
 - `modelo/`: um robô pequeno que funciona, para copiar. Nunca é publicado.
 - `comum/`: o que todos usam. `http.js` acessa a internet com novas tentativas; `executar.js` lê a entrada, salva e cobra.
 - `scripts/`: validação, teste e publicação.
+- `robos/<nome>/provas.json` (opcional): outras entradas para rodar contra sites de verdade a cada mudança.
 
 ## Criar um robô
 

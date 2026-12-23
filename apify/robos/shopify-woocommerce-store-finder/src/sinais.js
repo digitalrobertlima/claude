@@ -1,6 +1,6 @@
 // Reconhece a plataforma, o tema e os aplicativos de uma loja a partir da página inicial.
 
-const APPS = {
+export const APPS = {
     Afterpay: /afterpay\.com|afterpay\.js/i,
     Attentive: /attn\.tv|attentivemobile\.com/i,
     'Boost Search': /boostcommerce|bc-sf-filter/i,
@@ -57,7 +57,12 @@ export function limparTexto(texto) {
 
 /** O robô não entrega contato de ninguém, nem o que a loja escreveu na própria descrição. */
 export function semContatos(texto) {
-    return texto?.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]').replace(/\+?\d[\d\s().-]{7,}\d/g, '[number removed]') ?? null;
+    if (!texto) return null;
+    // "2.000.000 de clientes" é quantidade, não telefone.
+    const quantidade = /^\d{1,3}([ .]\d{3})+$/;
+    return texto
+        .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
+        .replace(/\+?\(?\d[\d\s().-]{6,}\d/g, (achado) => (quantidade.test(achado) ? achado : '[number removed]'));
 }
 
 function meta(html, nome) {

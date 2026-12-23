@@ -15,6 +15,7 @@ export function criarFiltros(entrada, agora = Date.now()) {
     const palavras = minusculas(entrada.keywords);
     const apps = minusculas(entrada.apps);
     const { minProducts, maxProducts, newProductWithinDays } = entrada;
+    const temDados = (loja) => loja.productCount !== null || loja.lastProductAddedAt !== null;
     return {
         paises,
         /** O que já dá para decidir só com a página inicial. */
@@ -22,6 +23,7 @@ export function criarFiltros(entrada, agora = Date.now()) {
             plataformas.includes(plataforma) && (!apps.length || usados.some((a) => apps.includes(a.toLowerCase()))),
         // Um filtro pedido e um dado que a loja não mostra: fica de fora, para o cliente não pagar por dúvida.
         depois: (loja) =>
+            temDados(loja) &&
             (!paises.length || paises.includes(loja.country)) &&
             (!palavras.length || palavras.some((p) => `${loja.domain} ${loja.storeName} ${loja.description}`.toLowerCase().includes(p))) &&
             (minProducts == null || (loja.productCount !== null && loja.productCount >= minProducts)) &&
