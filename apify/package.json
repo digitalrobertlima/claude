@@ -2,7 +2,9 @@
   "name": "robos-apify",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.15" },
+  "engines": {
+    "node": ">=22.15"
+  },
   "scripts": {
     "test": "node --test testes/*.test.js",
     "validar": "node scripts/validar.js",
@@ -16,6 +18,7 @@
   "devDependencies": {
     "@apify/consts": "3.3.1",
     "@apify/input_schema": "4.0.14",
+    "@apify/json_schemas": "1.0.5",
     "ajv": "8.20.0",
     "apify-client": "3.0.0"
   }
