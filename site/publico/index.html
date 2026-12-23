@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balcão Pronto: cupom 80 mm, QR Code Pix e pedido no WhatsApp, grátis</title>
+<meta name="description" content="Ferramentas grátis para lanchonete, marmitaria e loja pequena: imprima cupom de 80 ou 58 mm, gere QR Code Pix com valor e receba pedidos no WhatsApp. Sem cadastro.">
+<link rel="canonical" href="https://digitalrobertlima.github.io/claude/">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Balcão Pronto: cupom 80 mm, QR Code Pix e pedido no WhatsApp, grátis">
+<meta property="og:description" content="Ferramentas grátis para lanchonete, marmitaria e loja pequena: imprima cupom de 80 ou 58 mm, gere QR Code Pix com valor e receba pedidos no WhatsApp. Sem cadastro.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/cupom.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<a class="marca" href="./">Balcão Pronto</a>
+<nav aria-label="Ferramentas"><a href="cupom/">Cupom</a><a href="pix/">Pix</a><a href="cardapio/">Cardápio</a><a href="kit/">Kit completo</a></nav>
+</div></header>
+<main>
+<div class="cartaz"><div class="miolo abertura">
+<div>
+<h1>Cupom, Pix e pedido no WhatsApp. De graça.</h1>
+<p>Três ferramentas para quem atende no balcão. Abra, preencha e use. Não tem cadastro nem mensalidade.</p>
+<div class="botoes"><a class="botao" href="cupom/">Fazer um cupom</a><a class="botao claro" href="pix/">Gerar QR Code Pix</a></div>
+</div>
+<div class="impressora" aria-hidden="true"><div class="fenda" id="demo"></div></div>
+</div></div>
+<section><div class="miolo">
+<h2>Escolha por onde começar</h2><br>
+<div class="trio">
+<a href="cupom/"><h3>Cupom de 80 ou 58 mm</h3><p>Digite os itens, confira o total e o troco e imprima na sua impressora térmica pelo navegador.</p><strong>Fazer cupom</strong></a>
+<a href="pix/"><h3>QR Code Pix com valor</h3><p>O cliente aponta a câmera e o valor já aparece. Dá para imprimir uma plaquinha para o caixa.</p><strong>Gerar Pix</strong></a>
+<a href="cardapio/"><h3>Cardápio que vira pedido</h3><p>Monte o cardápio, mande o link e receba o pedido somado e com endereço no seu WhatsApp.</p><strong>Montar cardápio</strong></a>
+</div>
+</div></section>
+<section class="balcao"><div class="miolo">
+<h2>Tudo isso numa tela só</h2>
+<p>As ferramentas grátis funcionam separadas. No Kit Balcão Pronto elas trabalham juntas no computador do caixa: você toca nos produtos, o cupom sai com o Pix do valor certo e o dia fecha com o total de cada forma de pagamento.</p>
+<div class="botoes"><a class="botao forte" href="kit/">Conhecer o kit de R$ 39</a></div>
+</div></section>
+</main>
+<footer><div class="miolo">
+<p>O que você digita fica guardado só no seu navegador. O site não tem cadastro e não recebe os seus dados.</p>
+<p>O cupom daqui é um comprovante simples e não substitui a nota fiscal (NFC-e). Código aberto no <a href="https://github.com/digitalrobertlima/claude">GitHub</a>.</p>
+</div></footer>
+<script src="assets/qrcode.js"></script>
+<script src="assets/nucleo.js"></script>
+<script>
+document.getElementById('demo').append(BP.cupom({
+  loja: 'Pastelaria Modelo', linhasLoja: ['Rua do Comércio, 100'], titulo: 'PEDIDO 27', data: '14/03 12:41',
+  itens: [{ qtd: 2, nome: 'Pastel de carne', preco: 900 }, { qtd: 1, nome: 'Caldo de cana', preco: 700 }],
+  pagamento: 'Pix', rodape: 'Obrigado, volte sempre!',
+}));
+</script>
+</body>
+</html>

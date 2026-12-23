@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cupom não fiscal 80 mm e 58 mm online: preencha e imprima grátis</title>
+<meta name="description" content="Faça cupom não fiscal para impressora térmica de 80 ou 58 mm direto no navegador. Soma os itens, calcula o troco e imprime o Pix no cupom. Grátis e sem cadastro.">
+<link rel="canonical" href="https://digitalrobertlima.github.io/claude/cupom/">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Cupom não fiscal 80 mm e 58 mm online: preencha e imprima grátis">
+<meta property="og:description" content="Faça cupom não fiscal para impressora térmica de 80 ou 58 mm direto no navegador. Soma os itens, calcula o troco e imprime o Pix no cupom. Grátis e sem cadastro.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://digitalrobertlima.github.io/claude/assets/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14308f">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="../assets/cupom.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<a class="marca" href="../">Balcão Pronto</a>
+<nav aria-label="Ferramentas"><a href="../cupom/" aria-current="page">Cupom</a><a href="../pix/">Pix</a><a href="../cardapio/">Cardápio</a><a href="../kit/">Kit completo</a></nav>
+</div></header>
+<main>
+<div class="cartaz baixo"><div class="miolo"><h1>Cupom de 80 e 58 mm</h1><p>Preencha, confira ao lado e imprima. Os dados da loja ficam salvos neste aparelho para a próxima venda.</p></div></div>
+<section><div class="miolo oficina">
+<form id="f" autocomplete="off">
+<fieldset><legend>Sua loja</legend>
+<label>Nome <input name="loja" maxlength="40" placeholder="Pastelaria da Praça"></label>
+<div class="dupla"><label>Endereço <input name="endereco" maxlength="80"></label><label>Telefone <input name="telefone" maxlength="30" inputmode="tel"></label></div>
+<label>Largura da bobina <select name="largura"><option value="80">80 mm</option><option value="58">58 mm</option></select></label>
+</fieldset>
+<fieldset><legend>Itens</legend>
+<div id="itens"></div>
+<button type="button" class="botao claro" id="mais">Adicionar item</button>
+</fieldset>
+<fieldset><legend>Pagamento</legend>
+<div class="dupla">
+<label>Entrega <small>(R$)</small> <input name="taxa" inputmode="decimal" placeholder="0,00"></label>
+<label>Desconto <small>(R$)</small> <input name="desconto" inputmode="decimal" placeholder="0,00"></label>
+<label>Forma <select name="pagamento"><option value="">Não mostrar</option><option>Dinheiro</option><option>Pix</option><option>Cartão</option></select></label>
+<label id="lrec" hidden>Recebido <small>(R$)</small> <input name="recebido" inputmode="decimal" placeholder="0,00"></label>
+</div>
+<label class="marcar" id="lpix"><input type="checkbox" name="comPix"> <span id="tpix"></span></label>
+<label>Observação <input name="obs" maxlength="200" placeholder="Sem cebola"></label>
+<label>Mensagem no fim <input name="rodape" maxlength="120" placeholder="Obrigado, volte sempre!"></label>
+</fieldset>
+</form>
+<aside>
+<div class="mesa" id="previa" aria-label="Prévia do cupom"></div>
+<div class="botoes"><button class="botao forte" id="imprimir">Imprimir cupom</button><button class="botao claro" id="limpar">Nova venda</button></div>
+</aside>
+</div></section>
+<section class="balcao"><div class="miolo">
+<h2>Acerte a impressora na primeira vez</h2>
+<ol class="lista">
+<li>Instale o programa (driver) que veio com a impressora e escolha nele o papel de 80 ou 58 mm.</li>
+<li>Clique em Imprimir cupom e, na janela do Chrome ou do Edge, selecione a impressora térmica em Destino.</li>
+<li>Abra Mais definições, coloque Margens em Nenhuma e desmarque Cabeçalhos e rodapés.</li>
+<li>Se a letra sair pequena, confira se Escala está em Padrão ou 100.</li>
+</ol>
+<details><summary>O cupom sai com uma tira enorme de papel em branco</summary><p>O driver está com papel comprido, como A4. Nas preferências da impressora no Windows, escolha um papel chamado Receipt, Roll ou 80 x 297 mm e ligue a opção de cortar no fim do documento, se existir.</p></details>
+<details><summary>Dá para imprimir sem abrir a janela toda vez?</summary><p>Dá. No Windows, crie um atalho do Chrome e acrescente <code>--kiosk-printing</code> no fim do campo Destino. Feche todas as janelas do Chrome, abra por esse atalho e ele passa a imprimir direto na impressora padrão.</p></details>
+<details><summary>Esse cupom vale como nota fiscal?</summary><p>Não. É um comprovante de pedido ou de venda. Quem é obrigado a emitir NFC-e continua precisando emitir.</p></details>
+</div></section>
+</main>
+<footer><div class="miolo">
+<p>O que você digita fica guardado só no seu navegador. O site não tem cadastro e não recebe os seus dados.</p>
+<p>O cupom daqui é um comprovante simples e não substitui a nota fiscal (NFC-e). Código aberto no <a href="https://github.com/digitalrobertlima/claude">GitHub</a>.</p>
+</div></footer>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/nucleo.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f'), itens = document.getElementById('itens'), previa = document.getElementById('previa');
+  const $ = (n) => f.elements[n];
+  const DA_LOJA = ['loja', 'endereco', 'telefone', 'largura', 'rodape', 'comPix'];
+  const pix = BP.pegar('bp.pix', null);
+  const pixOk = pix && !BP.chavePix(pix.tipo, pix.chave).erro && pix.nome && pix.cidade;
+
+  function linha(foco) {
+    const l = BP.el('div', { class: 'linha-item' },
+      BP.el('input', { name: 'qtd', type: 'number', min: '1', max: '999', value: '1', 'aria-label': 'Quantidade' }),
+      BP.el('input', { name: 'nome', placeholder: 'Produto', maxlength: '80', 'aria-label': 'Produto' }),
+      BP.el('input', { name: 'preco', placeholder: 'Preço', inputmode: 'decimal', 'aria-label': 'Preço de cada' }),
+      BP.el('button', { type: 'button', class: 'tirar', 'aria-label': 'Tirar item', onclick: () => { l.remove(); if (!itens.children.length) linha(); mostrar(); } }, '×'));
+    itens.append(l);
+    if (foco) l.children[1].focus();
+  }
+  function lerItens() {
+    return [...itens.children].map((l) => ({
+      qtd: Math.min(999, Math.max(1, parseInt(l.children[0].value, 10) || 1)),
+      nome: l.children[1].value.trim(), preco: BP.centavos(l.children[2].value),
+    })).filter((i) => i.nome || i.preco).map((i) => ({ ...i, nome: i.nome || 'Item' }));
+  }
+  function montar() {
+    const its = lerItens(), taxa = BP.centavos($('taxa').value), desconto = BP.centavos($('desconto').value);
+    const total = its.reduce((s, i) => s + i.qtd * i.preco, 0) + taxa - desconto;
+    const dinheiro = $('pagamento').value === 'Dinheiro';
+    document.getElementById('lrec').hidden = !dinheiro;
+    const agora = new Date();
+    return BP.cupom({
+      largura: Number($('largura').value), loja: $('loja').value.trim(), linhasLoja: [$('endereco').value.trim(), $('telefone').value.trim()],
+      data: agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      itens: its, taxa, desconto, pagamento: $('pagamento').value, recebido: dinheiro ? BP.centavos($('recebido').value) : 0,
+      pix: pixOk && $('comPix').checked && total > 0 ? BP.pix({ chave: BP.chavePix(pix.tipo, pix.chave).chave, nome: pix.nome, cidade: pix.cidade, centavos: total }) : '',
+      obs: $('obs').value.trim(), rodape: $('rodape').value.trim(),
+      credito: 'Cupom grátis: digitalrobertlima.github.io/claude',
+    });
+  }
+  function mostrar() {
+    previa.replaceChildren(montar());
+    const d = {};
+    DA_LOJA.forEach((n) => { d[n] = $(n).type === 'checkbox' ? $(n).checked : $(n).value; });
+    BP.guardar('bp.loja', d);
+  }
+  const salvo = BP.pegar('bp.loja', {});
+  DA_LOJA.forEach((n) => { if (salvo[n] != null) { if ($(n).type === 'checkbox') $(n).checked = salvo[n]; else $(n).value = salvo[n]; } });
+  if (pixOk) document.getElementById('tpix').textContent = 'Imprimir o QR Code Pix com o total';
+  else {
+    $('comPix').checked = false; $('comPix').disabled = true;
+    document.getElementById('tpix').append('Para o Pix sair no cupom, ', BP.el('a', { href: '../pix/' }, 'cadastre a sua chave aqui'));
+  }
+  linha();
+  f.addEventListener('input', mostrar);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  document.getElementById('mais').onclick = () => linha(true);
+  itens.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.name === 'preco') { e.preventDefault(); linha(true); }
+  });
+  document.getElementById('imprimir').onclick = () => {
+    if (!lerItens().length) return BP.avisar('Coloque pelo menos um item no cupom.');
+    BP.imprimir(montar());
+  };
+  document.getElementById('limpar').onclick = () => {
+    ['taxa', 'desconto', 'recebido', 'obs', 'pagamento'].forEach((n) => { $(n).value = ''; });
+    itens.replaceChildren(); linha(true); mostrar();
+  };
+  mostrar();
+})();
+</script>
+</body>
+</html>

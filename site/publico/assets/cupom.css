@@ -1,0 +1,38 @@
+/* Cupom de 80 e 58 mm. Tudo preto e grosso: impressora térmica não tem cinza. */
+@font-face { font-family: 'Cupom Mono'; src: url(fontes/plex-mono-600.woff2) format('woff2'); font-weight: 100 900; }
+.cupom {
+  width: 72mm; box-sizing: border-box; background: #fff; color: #000;
+  font: 600 10.5pt/1.3 'Cupom Mono', 'Courier New', monospace;
+  overflow-wrap: anywhere;
+}
+.cupom.c58 { width: 48mm; font-size: 8.5pt; }
+.c-logo { display: block; max-width: 60%; max-height: 24mm; margin: 0 auto 2mm; filter: grayscale(1) contrast(1.6); }
+.c-loja { font-size: 1.45em; line-height: 1.15; text-align: center; text-transform: uppercase; }
+.c-meio { text-align: center; }
+.c-titulo { font-size: 1.35em; text-align: center; }
+.c-corte { border-top: 2px dashed #000; margin: 2mm 0; }
+.c-par { display: flex; justify-content: space-between; gap: 3mm; }
+.c-par span:last-child { text-align: right; white-space: nowrap; flex: none; max-width: 60%; }
+.c-total { font-size: 1.35em; margin: 1mm 0; }
+.c-cozinha { font-size: 1.45em; line-height: 1.25; }
+.c-obs { margin-top: 2mm; white-space: pre-wrap; }
+.c-qr svg { display: block; width: 46mm; height: 46mm; margin: 0 auto; }
+.c58 .c-qr svg { width: 42mm; height: 42mm; }
+.c-rodape { margin-top: 2mm; white-space: pre-wrap; }
+.c-mini { font-size: .8em; margin-top: 1.5mm; }
+
+#papel { display: none; }
+.plaquinha { text-align: center; font-family: 'Letreiro', sans-serif; color: #000; padding: 12mm 0; }
+.plaquinha h2 { font-size: 40pt; margin: 0; font-weight: 400; }
+.plaquinha p { font-size: 20pt; margin: 4mm 0; overflow-wrap: anywhere; }
+.plaquinha svg { width: 110mm; height: 110mm; }
+
+@media print {
+  @page { margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  body > *:not(#papel) { display: none !important; }
+  #papel { display: block; }
+  #papel > * { break-after: page; box-shadow: none; }
+  #papel > *:last-child { break-after: auto; }
+  #papel .cupom { padding: 0 0 6mm; margin: 0 0 0 var(--margem, 0mm); }
+}
