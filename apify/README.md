@@ -6,6 +6,7 @@ Robôs (Actors) que coletam dados públicos de empresas e produtos e são vendid
 - `modelo/`: um robô pequeno que funciona, para copiar. Nunca é publicado.
 - `comum/`: o que todos usam. `http.js` acessa a internet com novas tentativas; `executar.js` lê a entrada, salva e cobra.
 - `scripts/`: validação, teste e publicação.
+- `robos/<nome>/package.json` (opcional): para um robô que precisa de pacotes só dele, com o próprio `package-lock.json`. Os outros usam os desta pasta.
 - `robos/<nome>/provas.json` (opcional): outras entradas para rodar contra sites de verdade a cada mudança.
 
 ## Criar um robô
@@ -13,7 +14,7 @@ Robôs (Actors) que coletam dados públicos de empresas e produtos e são vendid
 1. Copie `modelo/` para `robos/<nome>/`. Em `src/`, os imports de `../../comum/` passam a ser `../../../comum/`.
 2. Troque o nome, os textos, a entrada e os campos do resultado em `.actor/`. O nome da pasta é o nome do robô.
 3. Escreva a coleta em `src/coletar.js`. Ela devolve um resultado por vez, e `falha(...)` para o que não deu certo.
-4. Defina categoria e preço em `loja.json`. O `README.md` da pasta é a página de venda, em inglês.
+4. Defina categoria e preço em `loja.json`. Se o robô precisa de um navegador, indique ali a `imagem` do Docker. Uma execução para depois de uma hora, a não ser que `tempoMaximoSegundos` diga outra coisa. O `README.md` da pasta é a página de venda, em inglês.
 5. Deixe `"publico": false` até conferir o robô na Apify. Com `true`, ele vai para a loja.
 
 O `prefill` da entrada precisa trazer resultado em poucos segundos: a Apify roda o robô com ele todos os dias e rebaixa quem falha.

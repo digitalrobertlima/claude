@@ -17,7 +17,7 @@ export function validar({ pasta, actor, entrada, loja, leiame }) {
     exigir(/^\d+\.\d+$/.test(actor.version ?? ''), 'actor.json: version deve ser MAIOR.MENOR');
     exigir(actor.title?.length > 0 && actor.title.length <= 60, 'actor.json: title deve ter de 1 a 60 letras');
     exigir(actor.description?.length > 0 && actor.description.length <= 300, 'actor.json: description deve ter de 1 a 300 letras');
-    exigir(actor.maxMemoryMbytes <= 4096, 'actor.json: defina maxMemoryMbytes, para um robô não gastar mais do que cobra');
+    exigir(actor.maxMemoryMbytes <= 32768, 'actor.json: defina maxMemoryMbytes, para um robô não gastar mais do que cobra');
     exigir(actor.storages?.dataset?.fields?.properties, 'actor.json: descreva os campos do resultado');
 
     try {

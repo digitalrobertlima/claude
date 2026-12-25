@@ -1,14 +1,14 @@
 // Junta o robô com o código comum no formato que a Apify compila.
 // A árvore de pastas é mantida, então os imports relativos continuam valendo.
 
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { carregarRobo, RAIZ } from './robos.js';
 
 // UV_THREADPOOL_SIZE: o Node resolve nomes de site em 4 filas por padrão, o que trava
 // robôs que visitam muitos sites diferentes ao mesmo tempo.
-const dockerfile = (pasta) => `FROM apify/actor-node:24
+const dockerfile = (pasta, imagem) => `FROM ${imagem}
 COPY --chown=myuser:myuser package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY --chown=myuser:myuser . ./
@@ -37,14 +37,16 @@ function lerPasta(base, raiz) {
 export function montar(pasta, raiz = RAIZ) {
     const robo = carregarRobo(pasta, raiz);
     const texto = (name, content) => ({ name, format: 'TEXT', content });
+    // Um robô que precisa de pacotes só dele traz o próprio package.json, para não pesar nos outros.
+    const pacotes = existsSync(join(robo.base, 'package.json')) ? robo.base : raiz;
     const actor = { ...robo.actor, output: SAIDA, dockerfile: './Dockerfile', readme: './README.md' };
     return [
         texto('.actor/actor.json', `${JSON.stringify(actor, null, 2)}\n`),
         texto('.actor/input_schema.json', `${JSON.stringify(robo.entrada, null, 2)}\n`),
-        texto('.actor/Dockerfile', dockerfile(pasta)),
+        texto('.actor/Dockerfile', dockerfile(pasta, robo.loja.imagem ?? 'apify/actor-node:24')),
         texto('.actor/README.md', robo.leiame),
-        texto('package.json', readFileSync(join(raiz, 'package.json'), 'utf8')),
-        texto('package-lock.json', readFileSync(join(raiz, 'package-lock.json'), 'utf8')),
+        texto('package.json', readFileSync(join(pacotes, 'package.json'), 'utf8')),
+        texto('package-lock.json', readFileSync(join(pacotes, 'package-lock.json'), 'utf8')),
         ...lerPasta(join(raiz, 'comum'), raiz),
         ...lerPasta(join(raiz, pasta, 'src'), raiz),
     ].sort((a, b) => (a.name < b.name ? -1 : 1));

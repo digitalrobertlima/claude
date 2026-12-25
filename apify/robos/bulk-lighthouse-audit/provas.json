@@ -1,0 +1,12 @@
+[
+  {
+    "nome": "sites conhecidos nos dois aparelhos",
+    "entrada": { "urls": ["https://www.allbirds.com", "https://www.gov.uk", "https://nao-existe-zzz-987.com"], "device": "both" },
+    "minimo": 3
+  },
+  {
+    "nome": "site inteiro pelo sitemap",
+    "entrada": { "urls": ["https://balsamiq.com"], "wholeSite": true, "maxPagesPerSite": 3, "htmlReport": false },
+    "minimo": 2
+  }
+]

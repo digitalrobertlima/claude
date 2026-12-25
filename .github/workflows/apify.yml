@@ -31,11 +31,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Instalar os pacotes próprios de cada robô
+        run: for p in robos/*/package.json; do npm ci --prefix "$(dirname "$p")" --ignore-scripts --no-audit --no-fund; done
       - run: npm run validar
       - run: npm test
       - name: Rodar cada robô contra o site de verdade
         run: npm run provar
-      - name: Compilar e rodar como na Apify, com 1 GB e um quarto de processador
+      - name: Compilar e rodar como na Apify, que dá um processador a cada 4 GB
         run: |
           for robo in modelo robos/*/; do
             robo=${robo%/}
@@ -45,7 +47,8 @@ jobs:
             mkdir -p "$dados/key_value_stores/default"
             node scripts/exemplo.js "$robo" > "$dados/key_value_stores/default/INPUT.json"
             chmod -R 777 "$dados"
-            time docker run --rm --memory 1g --cpus 0.25 -v "$dados:/dados" \
+            memoria=$(node -p "require('./$robo/.actor/actor.json').minMemoryMbytes")
+            time docker run --rm --memory "${memoria}m" --cpus "$(node -p "$memoria / 4096")" -v "$dados:/dados" \
               -e CRAWLEE_STORAGE_DIR=/dados -e CRAWLEE_PURGE_ON_START=0 robo-em-teste
             grep -L '"error"' "$dados"/datasets/default/0*.json | grep -q .
           done
